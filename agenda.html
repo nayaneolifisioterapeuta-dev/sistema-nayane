@@ -49,5 +49,12 @@ $('book').onsubmit=async e=>{e.preventDefault();if(busy||!(monthly()?selectedDat
 init();rpc('public_booking_hours').then(rows=>{const el=document.getElementById('hours-summary'),h=document.createElement('strong');h.textContent='Horário de funcionamento';el.append(h);const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];for(const r of rows||[]){const span=document.createElement('span');span.textContent=days[r.weekday]+' · '+String(r.opens).slice(0,5)+' às '+String(r.closes).slice(0,5);el.append(span)}}).catch(()=>{});
 })();
 </script>
-</body>
+<script>
+(()=>{const build='nayane-20261214-19';let dirty=false,checking=false;
+const mark=e=>{if(e.isTrusted&&e.target.closest('#booking-content'))dirty=true};
+document.addEventListener('input',mark,true);document.addEventListener('change',mark,true);document.addEventListener('click',mark,true);
+async function check(){if(checking||document.hidden)return;checking=true;try{const r=await fetch('release.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const x=await r.json(),n=Number(String(x.build).split('-').pop()),local=Number(build.split('-').pop());if(!Number.isFinite(n)||n<=local)return;const u=new URL(location.href);u.searchParams.set('v',String(n));if(dirty||document.getElementById('proof-image')){if(!document.getElementById('agenda-update-note')){const p=document.createElement('p');p.id='agenda-update-note';p.style.cssText='padding:10px;background:#e5ebe1;color:#253c30;text-align:center;border-radius:8px';p.textContent='Nova versão disponível. Seu agendamento será preservado; a atualização ocorrerá no próximo acesso.';document.getElementById('scroll').prepend(p)}return}if(location.href!==u.href)location.replace(u.href);}catch(e){}finally{checking=false}}
+setInterval(check,30000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);check();
+})();
+</script></body>
 </html>
